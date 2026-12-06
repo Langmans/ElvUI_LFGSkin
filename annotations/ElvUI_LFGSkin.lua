@@ -49,6 +49,9 @@ ElvUI = nil
 ---@field HandleDropDownBox fun(self: ElvUISkins, dropdown: Frame, width: number?)
 ---@field HandleCheckBox fun(self: ElvUISkins, checkbox: Frame)
 
+---@class ElvUIUnitFrames
+---@field RoleIconTextures table<string, string> the role icons the unit frames show, by role token; Eltruism and WindTools replace it
+
 ---@class LibElvUIPlugin
 ---@field RegisterPlugin fun(self: LibElvUIPlugin, name: string, callback: fun())
 
@@ -171,6 +174,16 @@ ElvUI_EltreumUI = nil
 ---@field enable boolean
 ---@field shadow boolean
 
+---WindTools' LFG list module settings (E.private.WT.misc.lfgList).
+---@class WindToolsLFGListSettings
+---@field enable boolean
+---@field icon {enable: boolean, pack: string}
+
+---Eltruism's other settings the plugin reads (E.db.ElvUI_EltreumUI.otherstuff).
+---@class EltruismOtherSettings
+---@field eltruismroleicons boolean its unit frame role icons are on
+---@field eltruismroleiconsdisabledps boolean they hide the damage icon
+
 ---WindTools' addon (W): its Skins module and its media.
 ---@class WindToolsAddon
 ---@field Modules {Skins: {CreateShadow: fun(self: table, frame: Frame)}}
@@ -227,7 +240,7 @@ WindTools = nil
 ---@class ElvUILFGSkinNamespace
 ---@field NAME string
 ---@field LFG string the folder of LFG - How It Should Be
----@field iconSources {auto: string, addon: string, elvui: string, eltruism: string, windtools: string}
+---@field iconSources {auto: string, unitframes: string, addon: string, elvui: string, eltruism: string, windtools: string}
 ---@field db fun(): ElvUILFGSkinSettings
 ---@field Update fun()
 ---@field InsertOptions fun()

@@ -283,10 +283,40 @@ describe("the role icons", function()
         assert.are.same({ 0, 1, 0, 1 }, dps.coords)
     end)
 
-    it("follow WindTools' role icon pack when it is loaded", function()
+    it("follow WindTools' LFG list pack while that module is on, and are ElvUI's while it is off", function()
         local client = NewClient({ windtools = true, windtoolsRolePack = "HEXAGON" })
         local tank = glyph(client)
         assert.are.equal("Interface\\WindTools\\Hexagon\\Tank", tank.file)
+        assert.are.same({ 0, 1, 0, 1 }, tank.coords)
+        local off = NewClient({ windtools = true, windtoolsRolePack = "HEXAGON", windtoolsLFGList = false })
+        assert.are.equal(off.E.Media.Textures.Tank, glyph(off).file)
+    end)
+
+    it("are the party frames' in Eltruism's style while its unit frame role icons are on", function()
+        local client = NewClient({ eltruism = true, eltruismUnitRoles = true, windtools = true })
+        assert.are.equal("Interface\\Eltruism\\ELTRUISM\\Tank", glyph(client).file)
+        assert.are.equal("Interface\\Eltruism\\ELTRUISM\\DPS", glyph(client, "dps").file)
+        local off = NewClient({ eltruism = true })
+        assert.are.equal(off.E.Media.Textures.Tank, glyph(off).file)
+    end)
+
+    it("are the party frames' in WindTools' pack while its unit frame role icons are on", function()
+        local client = NewClient({ windtools = true, windtoolsUnitRoles = "HEXAGON" })
+        assert.are.equal("Interface\\WindTools\\Hexagon\\Healer", glyph(client, "heal").file)
+    end)
+
+    it("keep ElvUI's damage icon where Eltruism hides it on the party frames", function()
+        local client = NewClient({ eltruism = true, eltruismUnitRoles = true, eltruismHideDPS = true })
+        assert.are.equal(client.E.Media.Textures.DPS, glyph(client, "dps").file)
+        assert.are.equal("Interface\\Eltruism\\ELTRUISM\\Tank", glyph(client).file)
+    end)
+
+    it("are the party frames' when picked, ElvUI's own while no edit replaced them", function()
+        local client = NewClient({ db = { roleIcons = "unitframes" } })
+        assert.are.equal(client.E.Media.Textures.Tank, glyph(client).file)
+        client.UF.RoleIconTextures = { TANK = "Interface\\Other\\Tank" }
+        local tank = glyph(client)
+        assert.are.equal("Interface\\Other\\Tank", tank.file)
         assert.are.same({ 0, 1, 0, 1 }, tank.coords)
     end)
 
@@ -326,7 +356,12 @@ describe("the class icons", function()
         return texture, shown
     end
 
-    it("follow Eltruism's class icon style when it is loaded, Blizzard's sheet included", function()
+    it("are the addon's own while Eltruism's portrait class icons are off", function()
+        local client = NewClient({ eltruism = true, eltruismClassIcons = false, windtools = true })
+        assert.are.equal("groupfinder-icon-class-warrior", icon(client).atlas)
+    end)
+
+    it("follow Eltruism's class icon style while its portrait class icons are on, Blizzard's sheet included", function()
         local client = NewClient({ eltruism = true })
         local texture, shown = icon(client)
         assert.is_true(shown)
@@ -344,8 +379,8 @@ describe("the class icons", function()
         assert.are.same({ 0, 0, 0, 0.125, 0.125, 0, 0.125, 0.125 }, texture.coords)
     end)
 
-    it("are WindTools' in the style picked here when only WindTools is loaded", function()
-        local client = NewClient({ windtools = true, db = { windtoolsClassStyle = "round" } })
+    it("are WindTools' in the style picked here when WindTools is picked, as it has no class icon switch", function()
+        local client = NewClient({ windtools = true, db = { classIcons = "windtools", windtoolsClassStyle = "round" } })
         local texture = icon(client)
         assert.are.equal("Interface\\WindTools\\ClassIcon\\warrior_round", texture.file)
         assert.are.same({ 0, 1, 0, 1 }, texture.coords)
@@ -395,7 +430,7 @@ describe("the options page", function()
     it("offers each icon source, the WindTools ones greyed out without WindTools", function()
         local client = NewClient()
         local roles, classes = client:Option("roleIcons").values, client:Option("classIcons").values
-        for _, key in ipairs({ "auto", "addon", "elvui", "windtools" }) do
+        for _, key in ipairs({ "auto", "unitframes", "addon", "elvui", "windtools" }) do
             assert.is_string(roles[key])
         end
         for _, key in ipairs({ "auto", "addon", "eltruism", "windtools" }) do

@@ -1,10 +1,11 @@
 -- The role and class icons: LFG - How It Should Be paints every role glyph and class icon through
--- its Appearance (SetRoleGlyph, SetClassIcon); wrapped, those paint ElvUI's, Eltruism's or
--- WindTools' art instead, and the addon's own where the source has none. Until ElvUI's skins are
+-- its Appearance (SetRoleGlyph, SetClassIcon); wrapped, those paint the party frames', ElvUI's,
+-- Eltruism's or WindTools' art instead, and the addon's own where the source has none. Until ElvUI's skins are
 -- up the addon's own art stays, as the settings are not read yet.
 
 local _, ns = ... ---@type string, ElvUILFGSkinNamespace
 local E = ElvUI[1]
+local UF = E:GetModule("UnitFrames") ---@type ElvUIUnitFrames
 
 local Icons = {}
 ns.Icons = Icons
@@ -18,23 +19,52 @@ local elvuiRoles = { TANK = "Tank", HEALER = "Healer", DAMAGER = "DPS" }
 -- listings do not have, so it takes the sheet as WindTools does without one.
 local windtoolsSheets = { SQUARE = true, SPEC = true }
 
----Where the role icons come from now: Automatic as WindTools' with WindTools loaded, else
----ElvUI's; WindTools' falls back to ElvUI's without WindTools.
+---Eltruism's unit frame role icons are on (its Unitframe Role Icons).
+---@return boolean
+local function eltruismUnitRoles()
+    return _G.ElvUI_EltreumUI ~= nil and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleicons == true
+end
+
+---Eltruism's or WindTools' unit frame role icons are on: either puts its style in
+---UF.RoleIconTextures, which the party frames show.
+---@return boolean
+local function unitRolesReplaced()
+    if eltruismUnitRoles() then return true end
+    return _G.WindTools ~= nil and E.private.WT.unitFrames.roleIcon.enable == true
+end
+
+---WindTools' LFG list module and its role icons are on.
+---@return boolean
+local function windtoolsLFGList()
+    if not _G.WindTools then return false end
+    local list = E.private.WT.misc.lfgList --[[@as WindToolsLFGListSettings]]
+    return list.enable == true and list.icon.enable == true
+end
+
+---Where the role icons come from now. Automatic: the party frames' when Eltruism's or WindTools'
+---unit frame role icons are on, else WindTools' LFG list pack when that module is on, else ElvUI's.
+---WindTools' falls back to ElvUI's without WindTools.
 ---@return string source one of ns.iconSources
 local function roleSource()
     local source = ns.db().roleIcons
-    if source == sources.auto then return _G.WindTools and sources.windtools or sources.elvui end
+    if source == sources.auto then
+        if unitRolesReplaced() then return sources.unitframes end
+        return windtoolsLFGList() and sources.windtools or sources.elvui
+    end
     if source == sources.windtools and not _G.WindTools then return sources.elvui end
     return source
 end
 
----Where the class icons come from now: Automatic as Eltruism's, else WindTools', else the addon's;
----an edit that is not loaded falls back to the addon's.
+---Where the class icons come from now. Automatic: Eltruism's while its portrait class icons are
+---on, else the addon's (WindTools has no switch for class icons, only styles). An edit that is
+---not loaded falls back to the addon's.
 ---@return string source one of ns.iconSources
 local function classSource()
     local source = ns.db().classIcons
     if source == sources.auto then
-        return _G.ElvUI_EltreumUI and sources.eltruism or _G.WindTools and sources.windtools or sources.addon
+        if not _G.ElvUI_EltreumUI then return sources.addon end
+        local portraits = E.db.ElvUI_EltreumUI.unitframes.portraits.general --[[@as {classicons: boolean}]]
+        return portraits.classicons and sources.eltruism or sources.addon
     end
     if source == sources.eltruism and not _G.ElvUI_EltreumUI then return sources.addon end
     if source == sources.windtools and not _G.WindTools then return sources.addon end
@@ -61,6 +91,13 @@ function Icons.Role(texture, icon)
             return true
         end
         texture:SetTexture(W.Media.RoleIcons[pack][role])
+    elseif source == sources.unitframes then
+        local file = UF.RoleIconTextures[role]
+        if role == "DAMAGER" and eltruismUnitRoles() then
+            local other = E.db.ElvUI_EltreumUI.otherstuff --[[@as EltruismOtherSettings]]
+            if other.eltruismroleiconsdisabledps then file = E.Media.Textures.DPS end
+        end
+        texture:SetTexture(file)
     else
         texture:SetTexture(E.Media.Textures[elvuiRoles[role]])
     end

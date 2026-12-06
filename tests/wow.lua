@@ -17,6 +17,11 @@
 ---@field windtools boolean? ElvUI_WindTools is loaded, with its skins on (true) or off
 ---@field windtoolsShadow boolean? WindTools' own shadow option, default on
 ---@field windtoolsRolePack string? WindTools' LFG list role icon pack, default SQUARE
+---@field windtoolsLFGList boolean? WindTools' LFG list module with its role icons, default on
+---@field windtoolsUnitRoles string? WindTools' unit frame role icons on, in this pack
+---@field eltruismUnitRoles boolean? Eltruism's unit frame role icons on
+---@field eltruismHideDPS boolean? Eltruism's unit frame role icons hide the damage icon
+---@field eltruismClassIcons boolean? Eltruism's portrait class icons, default on
 ---@field autoMatch boolean? the browser has the Auto match check box
 ---@field playstyleSkinned boolean? LFG - How It Should Be skinned its playstyle drop-down itself
 ---@field selectedClass boolean? the first class filter is on when the browser is built
@@ -393,8 +398,17 @@ function NewClient(opts)
             if handler == "HandleButton" then frame:SetTemplate() end
         end
     end
+    -- UnitFrames: the role icons the unit frames show, ElvUI's own until an edit replaces them.
+    local UF = {
+        RoleIconTextures = {
+            TANK = E.Media.Textures.Tank,
+            HEALER = E.Media.Textures.Healer,
+            DAMAGER = E.Media.Textures.DPS,
+        },
+    }
+    client.UF = UF
     function E:GetModule(moduleName)
-        return ({ Skins = S })[moduleName]
+        return ({ Skins = S, UnitFrames = UF })[moduleName]
     end
     function E:NewModule(moduleName)
         local module = { name = moduleName }
@@ -677,7 +691,15 @@ function NewClient(opts)
     if opts.windtools ~= nil then
         E.private.WT = {
             skins = { enable = opts.windtools, shadow = opts.windtoolsShadow ~= false },
-            misc = { lfgList = { icon = { pack = opts.windtoolsRolePack or "SQUARE" } } },
+            misc = {
+                lfgList = {
+                    enable = opts.windtoolsLFGList ~= false,
+                    icon = { enable = true, pack = opts.windtoolsRolePack or "SQUARE" },
+                },
+            },
+            unitFrames = {
+                roleIcon = { enable = opts.windtoolsUnitRoles ~= nil, roleIconStyle = opts.windtoolsUnitRoles },
+            },
         }
         local W = {
             Modules = {
@@ -713,14 +735,36 @@ function NewClient(opts)
             end,
         }
         _G.WindTools = { W, F }
+        -- Its RoleIcon module: the unit frames' role icons become the pack picked there.
+        if opts.windtoolsUnitRoles then UF.RoleIconTextures = W.Media.RoleIcons[opts.windtoolsUnitRoles] end
     end
     -- Eltruism: its shadow settings and ShadowColor, and its class icon styles.
     _G.ElvUI_EltreumUI = nil
     if opts.eltruism ~= nil then
         E.db.ElvUI_EltreumUI = {
             skins = { shadow = { enable = opts.eltruism, length = 4 } },
-            unitframes = { portraits = { general = { classiconstyle = opts.eltruismClassStyle or "BLIZZARD" } } },
+            unitframes = {
+                portraits = {
+                    general = {
+                        classicons = opts.eltruismClassIcons ~= false,
+                        classiconstyle = opts.eltruismClassStyle or "BLIZZARD",
+                    },
+                },
+            },
+            otherstuff = {
+                eltruismroleicons = opts.eltruismUnitRoles == true,
+                eltruismroleiconsdisabledps = opts.eltruismHideDPS == true,
+            },
         }
+        -- Its UnitframeRoleIcons: the unit frames' role icons become its style, the damage one an
+        -- empty texture when hidden.
+        if opts.eltruismUnitRoles then
+            UF.RoleIconTextures = {
+                TANK = "Interface\\Eltruism\\ELTRUISM\\Tank",
+                HEALER = "Interface\\Eltruism\\ELTRUISM\\Healer",
+                DAMAGER = opts.eltruismHideDPS and "Interface\\Eltruism\\None" or "Interface\\Eltruism\\ELTRUISM\\DPS",
+            }
+        end
         _G.ElvUI_EltreumUI = {
             ShadowColor = function(_, shadow)
                 shadow.colored = true

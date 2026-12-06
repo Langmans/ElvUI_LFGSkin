@@ -7,6 +7,8 @@
 - Class and role filter buttons on ElvUI's backdrop, their state in the value colour (on) or the
   addon's red (hiding).
 - Listing rows: hover, selection and marker in the value colour.
-- Role icons from ElvUI or WindTools, class icons from Eltruism or WindTools, or the addon's own.
+- Role icons from the party frames (Eltruism's or WindTools' unit frame role icons), ElvUI or
+  WindTools' LFG list, class icons from Eltruism or WindTools, or the addon's own. Automatic
+  follows which of those modules is on.
 - Eltruism's or WindTools' shadow round the side panels when that addon's shadows are on.
 - Options under `/ec` > LFG Skin.

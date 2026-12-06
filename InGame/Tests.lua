@@ -130,6 +130,17 @@ function Tests:EltruismHasTheSettingsAndIconsUsed()
     IsTrue(type(icons.mMT) == "table" and type(icons.Custom) == "table")
     AreEqual("table", type(icons.data.WARRIOR.texCoords))
     AreEqual("string", type(E.db.ElvUI_EltreumUI.unitframes.portraits.general.classiconstyle))
+    AreEqual("boolean", type(E.db.ElvUI_EltreumUI.unitframes.portraits.general.classicons))
+    local other = E.db.ElvUI_EltreumUI.otherstuff ---@type EltruismOtherSettings
+    AreEqual("boolean", type(other.eltruismroleicons))
+    AreEqual("boolean", type(other.eltruismroleiconsdisabledps))
+end
+
+function Tests:ElvUIUnitFramesHaveTheirRoleIcons()
+    local textures = (E:GetModule("UnitFrames") --[[@as ElvUIUnitFrames]]).RoleIconTextures
+    for _, role in ipairs({ "TANK", "HEALER", "DAMAGER" }) do
+        IsTrue(textures[role] ~= nil)
+    end
 end
 
 function Tests:WindToolsHasTheSettingsAndIconsUsed()
@@ -141,7 +152,11 @@ function Tests:WindToolsHasTheSettingsAndIconsUsed()
     AreEqual("boolean", type(skins.enable))
     AreEqual("boolean", type(skins.shadow))
     IsTrue(isFunction(W.Modules.Skins.CreateShadow))
-    AreEqual("string", type(E.private.WT.misc.lfgList.icon.pack))
+    local list = E.private.WT.misc.lfgList ---@type WindToolsLFGListSettings
+    AreEqual("string", type(list.icon.pack))
+    AreEqual("boolean", type(list.enable))
+    AreEqual("boolean", type(list.icon.enable))
+    AreEqual("boolean", type(E.private.WT.unitFrames.roleIcon.enable))
     IsTrue(W.Media.Textures.ROLES ~= nil and type(W.Media.RoleIcons) == "table")
     IsTrue(isFunction(F.GetRoleTexCoord) and isFunction(F.GetClassIconStyleList))
     AreEqual("string", type(F.GetClassIconWithStyle("WARRIOR", "flat")))

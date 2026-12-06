@@ -10,8 +10,11 @@ The first phase covers the **group browser** (the Groups and Players panes in th
 - **Filter buttons**: the class and role filters on ElvUI's backdrop. A filter that is on is
   outlined and tinted in ElvUI's value colour; one that hides what it names keeps the addon's red.
 - **Listings**: the row under the pointer, the selected row and its marker in the value colour.
-- **Role and class icons** from a source of your choice: ElvUI's or WindTools' role icons,
-  Eltruism's or WindTools' class icons, or the addon's own.
+- **Role and class icons** that follow the modules you have on. By default the role icons are
+  your party frames' while Eltruism's or WindTools' unit frame role icons are on (in the style
+  picked there), else WindTools' LFG list pack while that module is on, else ElvUI's; the class
+  icons are Eltruism's while its portrait class icons are on, else the addon's own. Or pick a
+  source yourself: the party frames', ElvUI's, WindTools', Eltruism's or the addon's own.
 - **Shadows**: with Eltruism or WindTools loaded and that addon's own shadows on, the side panels
   (listing details, whispers) get its shadow.
 - Everything follows ElvUI's media: change the value colour or border colour and the skin follows.

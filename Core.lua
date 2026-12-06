@@ -8,9 +8,17 @@ local E, P = ElvUI[1], ElvUI[4]
 ns.NAME = NAME
 -- The folder of the addon this skins.
 ns.LFG = "LFG - How It Should Be"
--- Where the role and class icons come from. Automatic picks the first of the ElvUI edits that is
--- loaded (see Icons.lua); the addon is LFG - How It Should Be's own art.
-ns.iconSources = { auto = "auto", addon = "addon", elvui = "elvui", eltruism = "eltruism", windtools = "windtools" }
+-- Where the role and class icons come from. Automatic follows which module of Eltruism or WindTools
+-- is on (see Icons.lua); unitframes is what the party frames show; addon is LFG - How It Should
+-- Be's own art.
+ns.iconSources = {
+    auto = "auto",
+    unitframes = "unitframes",
+    addon = "addon",
+    elvui = "elvui",
+    eltruism = "eltruism",
+    windtools = "windtools",
+}
 
 P[NAME] = {
     shadow = true,
