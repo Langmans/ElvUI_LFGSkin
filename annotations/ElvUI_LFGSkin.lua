@@ -98,6 +98,14 @@ ElvUI = nil
 ---@field lfgsClass? string the class token of a class filter
 ---@field lfgsAtlas? string the addon's atlas for a class filter's icon
 
+---ElvUI's Toolkit adds this to every font string.
+---@class FontString
+---@field FontTemplate fun(self: FontString, font: string?, size: number?, style: string?)
+
+---A panel button (MakePanelButton), with its caption.
+---@class LFGEnhancedPanelButton : Button
+---@field label FontString
+
 ---The group browser (Browse.lua's BuildPanel).
 ---@class LFGEnhancedPanel : Frame
 ---@field groups LFGEnhancedPane
@@ -109,6 +117,8 @@ ElvUI = nil
 ---@field playstyleDropdown Frame
 ---@field elvuiPlaystyleSkinned? boolean the addon skinned the playstyle drop-down for ElvUI itself
 ---@field autoMatchButton? Frame
+---@field whispersButton LFGEnhancedPanelButton
+---@field tutorialOptionsButton LFGEnhancedPanelButton the Settings button
 ---@field UpdateFilterControls fun() every filter control shows its state again
 ---@field lfgsSkinned? boolean the plugin skinned it
 

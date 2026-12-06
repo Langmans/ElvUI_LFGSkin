@@ -212,6 +212,20 @@ function NewClient(opts)
             function s:SetText(text)
                 self.text = text
             end
+            ---A font object brings its own font and colour.
+            function s:SetFontObject(font)
+                self.font, self.color = font, nil
+            end
+            function s:GetFontObject()
+                return self.font
+            end
+            function s:SetTextColor(r, g, b, a)
+                self.color = { r, g, b, a or 1 }
+            end
+            ---Toolkit.lua's FontTemplate: ElvUI's font at its size and outline from the profile.
+            function s:FontTemplate()
+                self.font = "ElvUI"
+            end
             self.regions[#self.regions + 1] = s
             return s
         end
@@ -232,6 +246,15 @@ function NewClient(opts)
         end
         function f:SetWidth(width)
             self.width = width
+        end
+        function f:GetHeight()
+            return self.height
+        end
+        function f:SetHeight(height)
+            self.height = height
+        end
+        function f:SetSize(width, height)
+            self.width, self.height = width, height
         end
         function f:GetFrameLevel()
             return self.level
@@ -643,12 +666,16 @@ function NewClient(opts)
             function d:SetupMenu() end
             return d
         end
-        local function groupFilters(bar)
-            local roles = Frame("Frame", bar)
-            for _, role in ipairs({ "tank", "heal", "dps" }) do
-                local button = filterButton(roles)
-                lfg.Appearance:SetRoleGlyph(button.icon, role)
-                roleButtons[#roleButtons + 1] = button
+        -- MakeGroupRoleFilters: a row in the filter bar, with a Has and a Needs bar of role buttons.
+        local function groupFilters(filterBar)
+            local row = Frame("Frame", filterBar)
+            for _ = 1, 2 do
+                local bar = Frame("Frame", row)
+                for _, role in ipairs({ "tank", "heal", "dps" }) do
+                    local button = filterButton(bar)
+                    lfg.Appearance:SetRoleGlyph(button.icon, role)
+                    roleButtons[#roleButtons + 1] = button
+                end
             end
         end
         local function playerFilter(bar)
@@ -660,8 +687,13 @@ function NewClient(opts)
         panel.whisperWindow = lfg.CreateBrowseSidePanel(panel)
         panel.whispers = lfg.CreateListingPane(panel.whisperWindow, { onClose = true, classLabel = true })
         panel.details = lfg.CreateBrowseSidePanel(panel)
+        -- The footer: Whispers taller, with its own bigger font, than Settings.
         panel.whispersButton = lfg.CreateWhisperPanelButton(panel)
+        panel.whispersButton:SetSize(132, 30)
+        panel.whispersButton.label:SetFontObject("LFGHowItShouldBeWhispersFont")
         panel.tutorialOptionsButton = lfg.CreateDarkPanelButton(panel, nil, "Settings")
+        panel.tutorialOptionsButton.label:SetFontObject("GameFontNormal")
+        panel.tutorialOptionsButton:SetSize(90, 28)
         panel.delistButton = lfg.CreateBurgundyPanelButton(panel, nil, "Delist")
         panel.languageDropdown = dropdown(panel, 150)
         panel.playstyleDropdown = dropdown(panel, 150)

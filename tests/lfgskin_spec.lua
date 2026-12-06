@@ -100,6 +100,23 @@ describe("the group browser", function()
         end
     end)
 
+    it("gives Whispers the height of Settings beside it", function()
+        local client = NewClient()
+        local whispers = client:OpenFinder().whispersButton
+        assert.are.equal(28, whispers:GetHeight())
+        assert.are.equal(132, whispers.width)
+    end)
+
+    it("writes the buttons' captions in ElvUI's font in white, also after the addon sets its own", function()
+        local client = NewClient()
+        local panel = client:OpenFinder()
+        local buttons = { panel.whispersButton, panel.tutorialOptionsButton, panel.delistButton }
+        for _, button in ipairs(buttons) do
+            assert.are.equal("ElvUI", button.label:GetFontObject())
+            assert.are.same({ 1, 1, 1, 1 }, button.label.color)
+        end
+    end)
+
     it("keeps a button's own paper hidden when it is coloured again, and ElvUI's backdrop shown", function()
         local client = NewClient()
         local button = client:OpenFinder().whispersButton
@@ -146,7 +163,7 @@ describe("the filter buttons", function()
     it("are on ElvUI's backdrop, their own border, fill and gold hover hidden", function()
         local client = NewClient()
         local panel = client:OpenFinder()
-        for _, button in ipairs({ panel.classButtons[1], panel.roleButtons[1] }) do
+        for _, button in ipairs({ panel.classButtons[1], panel.roleButtons[1], panel.roleButtons[6] }) do
             assert.are.equal("Default", button.template)
             assert.are.equal(0, button.border.alpha)
             assert.are.equal(0, button.fill.alpha)

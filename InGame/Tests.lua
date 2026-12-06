@@ -43,6 +43,7 @@ function Tests:ElvUIGivesEveryFrameItsToolkit()
     f:Hide()
     IsTrue(isFunction(f.SetTemplate))
     IsTrue(isFunction(f.CreateShadow))
+    IsTrue(isFunction(f:CreateFontString().FontTemplate))
 end
 
 -- Why Skin.Hide hides textures as well as making them see-through: a colour the addon sets again

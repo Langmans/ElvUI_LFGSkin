@@ -115,10 +115,11 @@ local function skinFilter(button)
     Skin.Keep(button, paintFilter)
 end
 
----Every filter button under a frame: a button with the addon's border and fill.
+---Every filter button under a frame, down to three levels (the role buttons sit in a row and
+---then a Has or Needs bar): a button with the addon's border and fill.
 ---@param frame Frame
 local function skinFilters(frame)
-    each(frame, 2, function(child)
+    each(frame, 3, function(child)
         ---@cast child LFGEnhancedFilterButton
         if child.border and child.fill then skinFilter(child) end
     end)
@@ -150,6 +151,9 @@ function Browse.Skin()
     each(panel:GetParent() --[[@as Frame]], 1, function(child)
         if child ~= panel and anchoredTo(child, panel) then opaque(child) end
     end)
+
+    -- Whispers in the footer as high as Settings beside it, at its own width.
+    panel.whispersButton:SetHeight(panel.tutorialOptionsButton:GetHeight())
 
     local tray = panel.tutorialFilterTray
     Skin.Hide(tray)

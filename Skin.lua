@@ -83,12 +83,22 @@ function Skin.Hide(frame, layer)
     end
 end
 
+---A caption in ElvUI's font (following ElvUI's font settings), white as ElvUI's buttons write.
+---@param label FontString
+local function paintCaption(label)
+    label:FontTemplate()
+    label:SetTextColor(1, 1, 1)
+end
+
 ---A panel button (MakePanelButton): its tooltip border, paper and highlight hidden, ElvUI's button
----under its caption.
----@param button Frame
+---under its caption, the caption as ElvUI's. Browse.lua gives some captions a font of its own after
+---the factory: the caption is painted again then.
+---@param button LFGEnhancedPanelButton
 function Skin.Button(button)
     Skin.Hide(button)
     S:HandleButton(button)
+    paintCaption(button.label)
+    hooksecurefunc(button.label, "SetFontObject", paintCaption)
 end
 
 ---A side panel (CreateBrowseSidePanel): ElvUI's transparent backdrop for its own background and
