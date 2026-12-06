@@ -13,7 +13,8 @@ The first phase covers the **group browser** (the Groups and Players panes in th
 - **Role and class icons** that follow the modules you have on. By default the role icons are
   your party frames' while Eltruism's or WindTools' unit frame role icons are on (in the style
   picked there), else WindTools' LFG list pack while that module is on, else ElvUI's; the class
-  icons are Eltruism's while its portrait class icons are on, else the addon's own. Or pick a
+  icons are Eltruism's while its portrait class icons are on, else WindTools' while its Group
+  Info tooltip or its chat class icons are on (in the style picked there), else the addon's own. Or pick a
   source yourself: the party frames', ElvUI's, WindTools', Eltruism's or the addon's own.
 - **Shadows**: with Eltruism or WindTools loaded and that addon's own shadows on, the side panels
   (listing details, whispers) get its shadow.

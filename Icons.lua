@@ -55,20 +55,38 @@ local function roleSource()
     return source
 end
 
----Where the class icons come from now. Automatic: Eltruism's while its portrait class icons are
----on, else the addon's (WindTools has no switch for class icons, only styles). An edit that is
----not loaded falls back to the addon's.
+---The class icon style of the first WindTools module that shows class icons: its Group Info
+---tooltip (the LFG list's), else its Chat Text. Nil when neither is on or WindTools is not loaded.
+---@return string?
+local function windtoolsModuleStyle()
+    if not _G.WindTools then return nil end
+    local WT = E.db.WT --[[@as WindToolsProfile]]
+    local groupInfo, chatText = WT.tooltips.groupInfo, WT.social.chatText
+    if groupInfo.enable then return groupInfo.classIconStyle end
+    if chatText.enable and chatText.classIcon then return chatText.classIconStyle end
+    return nil
+end
+
+---Where the class icons come from now, and WindTools' style when they are WindTools'.
+---Automatic: Eltruism's while its portrait class icons are on, else WindTools' in the style of its
+---module showing class icons, else the addon's. WindTools picked here takes the style picked
+---here. An edit that is not loaded falls back to the addon's.
 ---@return string source one of ns.iconSources
+---@return string? style WindTools' class icon style
 local function classSource()
     local source = ns.db().classIcons
     if source == sources.auto then
-        if not _G.ElvUI_EltreumUI then return sources.addon end
-        local portraits = E.db.ElvUI_EltreumUI.unitframes.portraits.general --[[@as {classicons: boolean}]]
-        return portraits.classicons and sources.eltruism or sources.addon
+        if _G.ElvUI_EltreumUI then
+            local portraits = E.db.ElvUI_EltreumUI.unitframes.portraits.general --[[@as {classicons: boolean}]]
+            if portraits.classicons then return sources.eltruism end
+        end
+        local style = windtoolsModuleStyle()
+        if style then return sources.windtools, style end
+        return sources.addon
     end
     if source == sources.eltruism and not _G.ElvUI_EltreumUI then return sources.addon end
     if source == sources.windtools and not _G.WindTools then return sources.addon end
-    return source
+    return source, ns.db().windtoolsClassStyle
 end
 
 ---Paints a role icon from the source picked. False when the addon's own art is wanted: before
@@ -112,11 +130,11 @@ end
 ---@return boolean painted
 function Icons.Class(texture, class)
     if not ns.Skin.ready then return false end
-    local source = classSource()
+    local source, style = classSource()
     if source == sources.eltruism then
         local classIcons = (_G.ElvUI_EltreumUI --[[@as EltruismAddon]]).ClassIcons
-        local style = E.db.ElvUI_EltreumUI.unitframes.portraits.general.classiconstyle --[[@as string]]
-        local icons = classIcons.mMT[style] or classIcons.Custom[style]
+        local portraitStyle = E.db.ElvUI_EltreumUI.unitframes.portraits.general.classiconstyle --[[@as string]]
+        local icons = classIcons.mMT[portraitStyle] or classIcons.Custom[portraitStyle]
         if not icons then return false end
         local shared = classIcons.data[class]
         local coords = icons.texCoords and icons.texCoords[class] or shared and shared.texCoords
@@ -126,7 +144,7 @@ function Icons.Class(texture, class)
         return true
     elseif source == sources.windtools then
         local windTools = _G.WindTools --[[@as WindToolsGlobal]]
-        local path = windTools[2].GetClassIconWithStyle(class, ns.db().windtoolsClassStyle)
+        local path = windTools[2].GetClassIconWithStyle(class, style --[[@as string]])
         if not path then return false end
         texture:SetTexture(path)
         texture:SetTexCoord(0, 1, 0, 1)

@@ -8,7 +8,7 @@
   addon's red (hiding).
 - Listing rows: hover, selection and marker in the value colour.
 - Role icons from the party frames (Eltruism's or WindTools' unit frame role icons), ElvUI or
-  WindTools' LFG list, class icons from Eltruism or WindTools, or the addon's own. Automatic
-  follows which of those modules is on.
+  WindTools' LFG list, class icons from Eltruism's portraits or WindTools' Group Info or Chat
+  Text, or the addon's own. Automatic follows which of those modules is on, in its style.
 - Eltruism's or WindTools' shadow round the side panels when that addon's shadows are on.
 - Options under `/ec` > LFG Skin.

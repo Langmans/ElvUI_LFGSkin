@@ -174,6 +174,11 @@ ElvUI_EltreumUI = nil
 ---@field enable boolean
 ---@field shadow boolean
 
+---WindTools' profile settings the plugin reads (E.db.WT): the modules that show class icons.
+---@class WindToolsProfile
+---@field tooltips {groupInfo: {enable: boolean, classIconStyle: string}} its Group Info tooltip on the LFG list
+---@field social {chatText: {enable: boolean, classIcon: boolean, classIconStyle: string}} its Chat Text
+
 ---WindTools' LFG list module settings (E.private.WT.misc.lfgList).
 ---@class WindToolsLFGListSettings
 ---@field enable boolean

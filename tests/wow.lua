@@ -19,6 +19,8 @@
 ---@field windtoolsRolePack string? WindTools' LFG list role icon pack, default SQUARE
 ---@field windtoolsLFGList boolean? WindTools' LFG list module with its role icons, default on
 ---@field windtoolsUnitRoles string? WindTools' unit frame role icons on, in this pack
+---@field windtoolsGroupInfo string? WindTools' Group Info tooltip on, with class icons in this style
+---@field windtoolsChatClass string? WindTools' Chat Text class icons on, in this style
 ---@field eltruismUnitRoles boolean? Eltruism's unit frame role icons on
 ---@field eltruismHideDPS boolean? Eltruism's unit frame role icons hide the damage icon
 ---@field eltruismClassIcons boolean? Eltruism's portrait class icons, default on
@@ -689,6 +691,21 @@ function NewClient(opts)
     -- WindTools: its settings, its Skins module's CreateShadow, its role icons and class icons.
     _G.WindTools = nil
     if opts.windtools ~= nil then
+        E.db.WT = {
+            tooltips = {
+                groupInfo = {
+                    enable = opts.windtoolsGroupInfo ~= nil,
+                    classIconStyle = opts.windtoolsGroupInfo or "flat",
+                },
+            },
+            social = {
+                chatText = {
+                    enable = true,
+                    classIcon = opts.windtoolsChatClass ~= nil,
+                    classIconStyle = opts.windtoolsChatClass or "flatborder2",
+                },
+            },
+        }
         E.private.WT = {
             skins = { enable = opts.windtools, shadow = opts.windtoolsShadow ~= false },
             misc = {
