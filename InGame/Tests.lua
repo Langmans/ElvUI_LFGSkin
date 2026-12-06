@@ -42,8 +42,22 @@ function Tests:ElvUIGivesEveryFrameItsToolkit()
     local f = CreateFrame("Frame", nil, UIParent)
     f:Hide()
     IsTrue(isFunction(f.SetTemplate))
-    IsTrue(isFunction(f.StripTextures))
     IsTrue(isFunction(f.CreateShadow))
+end
+
+-- Why Skin.Hide hides textures as well as making them see-through: a colour the addon sets again
+-- brings the alpha back. A texture's own Hide holds.
+function Tests:AVertexColourOrGradientBringsATexturesAlphaBack()
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:Hide()
+    local t = f:CreateTexture(nil, "BACKGROUND")
+    t:SetColorTexture(1, 1, 1, 1)
+    t:SetAlpha(0)
+    t:SetVertexColor(1, 1, 1, 1)
+    AreEqual(1, t:GetAlpha())
+    t:SetAlpha(0)
+    t:SetGradient("VERTICAL", CreateColor(0, 0, 0, 1), CreateColor(1, 1, 1, 1))
+    AreEqual(1, t:GetAlpha())
 end
 
 function Tests:ElvUIHasTheSkinHandlersUsed()

@@ -43,6 +43,16 @@ describe("the group browser", function()
         assert.is_nil(LFGBrowseFrame.children[3].template)
     end)
 
+    it("keeps those gradients hidden when the filter tray changes size, and its own backdrop shown", function()
+        local client = NewClient()
+        local panel = client:OpenFinder()
+        panel.tutorialFilterTray:Fire("OnSizeChanged")
+        assert.is_false(panel.headerBackground.fill.shown)
+        assert.is_false(panel.filterFill.shown)
+        assert.is_true(panel.Center.shown)
+        assert.is_true(panel.TopEdge.shown)
+    end)
+
     it("waits while the game's browser is there without LFG - How It Should Be's panel", function()
         local client = NewClient()
         client.Frame("Frame", UIParent, "LFGBrowseFrame")
@@ -81,6 +91,16 @@ describe("the group browser", function()
             assert.are.equal("Default", button.template)
             assert.is_table(button.label)
         end
+    end)
+
+    it("keeps a button's own paper hidden when it is coloured again, and ElvUI's backdrop shown", function()
+        local client = NewClient()
+        local button = client:OpenFinder().whispersButton
+        button.paper:SetGradient("VERTICAL", {}, {})
+        assert.is_false(button.paper.shown)
+        assert.are.equal(1, button.Center.alpha)
+        assert.is_true(button.Center.shown)
+        assert.is_true(button.LeftEdge.shown)
     end)
 
     it("gives the level range ElvUI's edit boxes and the drop-downs ElvUI's at their own width", function()

@@ -45,17 +45,41 @@ function Skin.Keep(frame, repaint)
     repaint(frame)
 end
 
----Makes every texture of a frame see-through, or only those on one draw layer. ElvUI's
----StripTextures with zero, so a colour the addon sets again later stays unseen.
+-- BackdropTemplate's pieces: textures of the frame itself, which ElvUI's SetTemplate reuses.
+local backdropPieces = {
+    "TopLeftCorner",
+    "TopRightCorner",
+    "BottomLeftCorner",
+    "BottomRightCorner",
+    "TopEdge",
+    "BottomEdge",
+    "LeftEdge",
+    "RightEdge",
+    "Center",
+}
+
+---Whether a texture is one of the frame's backdrop pieces.
+---@param frame Frame
+---@param region Region
+---@return boolean
+local function isBackdropPiece(frame, region)
+    for _, piece in ipairs(backdropPieces) do
+        if frame[piece] == region then return true end
+    end
+    return false
+end
+
+---Hides every texture of a frame, or only those on one draw layer: alpha 0 and hidden too, as in
+---the client a vertex colour or gradient the addon sets again makes alpha 1. The frame's backdrop pieces only get alpha 0: ElvUI's template shows them again.
 ---@param frame Frame
 ---@param layer string?
 function Skin.Hide(frame, layer)
-    if not layer then
-        frame:StripTextures(nil, true)
-        return
-    end
     for _, region in ipairs({ frame:GetRegions() }) do
-        if region:IsObjectType("Texture") and region:GetDrawLayer() == layer then region:SetAlpha(0) end
+        if region:IsObjectType("Texture") and (not layer or region:GetDrawLayer() == layer) then
+            ---@cast region Texture
+            region:SetAlpha(0)
+            if not isBackdropPiece(frame, region) then region:Hide() end
+        end
     end
 end
 
@@ -216,8 +240,8 @@ function Skin.Wrap(lfg)
     end)
 end
 
--- LFG - How It Should Be is wrapped as soon as it is there: now, or when it loads. The game does
--- not take its name, which has spaces, as the plugin's OptionalDeps, so it may load after it.
+-- LFG - How It Should Be is wrapped as soon as it is there: now, or when it loads. In the game it
+-- loaded after the plugin although the game reads it as one of the plugin's OptionalDeps.
 if _G.LFGEnhanced then
     Skin.Wrap(_G.LFGEnhanced --[[@as LFGEnhancedGlobal]])
 else

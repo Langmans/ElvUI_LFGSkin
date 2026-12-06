@@ -65,7 +65,6 @@ ElvUI = nil
 ---ElvUI's Toolkit adds these to every frame; the plugin marks the frames it painted.
 ---@class Frame
 ---@field SetTemplate fun(self: Frame, template: string?)
----@field StripTextures fun(self: Frame, kill: boolean?, zero: boolean?)
 ---@field CreateShadow fun(self: Frame, size: number?)
 ---@field shadow? Frame the shadow CreateShadow made
 ---@field customBackdropAlpha? number the alpha SetTemplate gives the backdrop over the template's

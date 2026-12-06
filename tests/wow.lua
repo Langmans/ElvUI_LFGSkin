@@ -1,5 +1,5 @@
 -- A simulated client for the plugin. ElvUI: E with its media, profile and options, SetTemplate,
--- CreateBackdrop, StripTextures and CreateShadow as Toolkit.lua has them, the Skins module's
+-- CreateBackdrop and CreateShadow as Toolkit.lua has them, the Skins module's
 -- handlers, LibElvUIPlugin, AceLocale and LibAceConfigHelper. Eltruism and
 -- WindTools: their shadow settings and makers, and their class and role icons. LFG - How It Should
 -- Be (LFGEnhanced): its Appearance and Filters, its factories, and a group browser built from them
@@ -48,6 +48,19 @@ FILTER_BORDER = {
     neutral = { 0.54, 0.42, 0.29, 1 },
 }
 
+-- BackdropTemplate's pieces (Backdrop.lua): eight on the border layer, the centre on the background.
+BACKDROP_PIECES = {
+    "TopLeftCorner",
+    "TopRightCorner",
+    "BottomLeftCorner",
+    "BottomRightCorner",
+    "TopEdge",
+    "BottomEdge",
+    "LeftEdge",
+    "RightEdge",
+    "Center",
+}
+
 ---@param opts TestClientOptions?
 function NewClient(opts)
     opts = opts or {}
@@ -59,6 +72,10 @@ function NewClient(opts)
             t[k] = nil
         end
         return t
+    end
+
+    function CreateColor(r, g, b, a)
+        return { r = r, g = g, b = b, a = a }
     end
 
     function hooksecurefunc(object, method, hook)
@@ -98,14 +115,19 @@ function NewClient(opts)
         function t:SetColorTexture(r, g, b, a)
             self.color, self.file, self.atlas = { r, g, b, a or 1 }, nil, nil
         end
+        -- In the client a texture's alpha is its vertex colour's: a vertex colour or a gradient
+        -- makes a texture that was set to alpha 0 seen again (the probe in the game showed it on
+        -- the backdrop's border, and on LFG's gradients). Only Hide keeps it away.
         function t:SetGradient(_, from, to)
             self.gradient = { from, to }
+            self.alpha = 1
         end
         function t:SetTexCoord(...)
             self.coords = { ... }
         end
         function t:SetVertexColor(r, g, b, a)
             self.vertex = { r, g, b, a or 1 }
+            self.alpha = a or 1
         end
         function t:SetDesaturated(value)
             self.desaturated = value
@@ -249,14 +271,25 @@ function NewClient(opts)
         function f:UnregisterEvent(event)
             client.listeners[event][self] = nil
         end
+        ---BackdropTemplate's SetBackdrop: its pieces are textures of the frame itself, made the
+        ---first time and kept by every later SetBackdrop (ElvUI's SetTemplate reuses them).
         function f:SetBackdrop(backdrop)
             self.backdrop = backdrop
+            if not backdrop or self.Center then return end
+            for _, piece in ipairs(BACKDROP_PIECES) do
+                self[piece] = self:CreateTexture(nil, piece == "Center" and "BACKGROUND" or "BORDER")
+            end
         end
         function f:SetBackdropColor(r, g, b, a)
             self.backdropColor = { r, g, b, a or 1 }
+            if self.Center then self.Center:SetVertexColor(r, g, b, a) end
         end
         function f:SetBackdropBorderColor(r, g, b, a)
             self.borderColor = { r, g, b, a or 1 }
+            if not self.Center then return end
+            for _, piece in ipairs(BACKDROP_PIECES) do
+                if piece ~= "Center" then self[piece]:SetVertexColor(r, g, b, a) end
+            end
         end
         function f:SetThumbTexture(texture)
             self.thumb = texture
@@ -271,19 +304,6 @@ function NewClient(opts)
         function f:CreateBackdrop(template)
             self.backdrop = Frame("Frame", self)
             self.backdrop:SetTemplate(template)
-        end
-        ---Toolkit.lua's StripTextures: every texture of the frame emptied, or with `zero` made
-        ---see-through (which a later SetColorTexture leaves as it is).
-        function f:StripTextures(_, zero)
-            for _, region in ipairs(self.regions) do
-                if region:IsObjectType("Texture") then
-                    if zero then
-                        region:SetAlpha(0)
-                    else
-                        region:SetTexture()
-                    end
-                end
-            end
         end
         function f:CreateShadow(size)
             self.shadow = Frame("Frame", self)
@@ -669,6 +689,11 @@ function NewClient(opts)
         classButtons[1].selected = opts.selectedClass or nil
         panel.filterFill = panel:CreateTexture(nil, "BORDER", nil, 1)
         panel.filterFill:SetColorTexture(1, 1, 1, 1)
+        -- UpdateHeaderGradient: both fills coloured again whenever the tray changes size.
+        tray:HookScript("OnSizeChanged", function()
+            header.fill:SetGradient("VERTICAL", {}, {})
+            panel.filterFill:SetGradient("VERTICAL", {}, {})
+        end)
         panel.footerRule = panel:CreateTexture(nil, "BORDER")
         ---UpdateFilterControls: every filter button shows its state again.
         function panel.UpdateFilterControls()
@@ -697,8 +722,8 @@ function NewClient(opts)
         end
     end
 
-    -- The plugin's files. As seen in the game, LFG - How It Should Be may load after it: the
-    -- game does not take its name, which has spaces, as the plugin's OptionalDeps.
+    -- The plugin's files. As seen in the game, LFG - How It Should Be may load after it, its
+    -- OptionalDeps notwithstanding.
     if opts.lfgAfter then _G.LFGEnhanced = nil end
     for _, file in ipairs(TOC_FILES) do
         assert(loadfile(file))(name, client.ns)
