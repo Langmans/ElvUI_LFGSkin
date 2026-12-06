@@ -130,19 +130,25 @@ local function skinDropdown(dropdown)
     S:HandleDropDownBox(dropdown, dropdown:GetWidth())
 end
 
----The group browser, once: the panel on ElvUI's transparent backdrop, opaque, as it covers the
----game's own results; the gradient behind the search controls hidden; the tray's controls and
----filter buttons; the tooltip's black backing hidden, as ElvUI styles the tooltip itself. Then the
----filters show their state again on the new look.
+---A frame's own textures hidden, on ElvUI's transparent backdrop made opaque.
+---@param frame Frame
+local function opaque(frame)
+    Skin.Hide(frame)
+    frame.customBackdropAlpha = 1
+    frame:SetTemplate("Transparent")
+end
+
+---The group browser, once: the panel and the strip above it behind the search controls on ElvUI's
+---transparent backdrop, opaque, as the panel covers the game's own results; the tray's controls
+---and filter buttons; the tooltip's black backing hidden, as ElvUI styles the tooltip itself. Then
+---the filters show their state again on the new look.
 function Browse.Skin()
     local panel = findPanel()
     if not panel or panel.lfgsSkinned then return end
     panel.lfgsSkinned = true
-    Skin.Hide(panel)
-    panel.customBackdropAlpha = 1
-    panel:SetTemplate("Transparent")
+    opaque(panel)
     each(panel:GetParent() --[[@as Frame]], 1, function(child)
-        if child ~= panel and anchoredTo(child, panel) then Skin.Hide(child) end
+        if child ~= panel and anchoredTo(child, panel) then opaque(child) end
     end)
 
     local tray = panel.tutorialFilterTray

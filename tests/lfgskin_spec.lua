@@ -43,6 +43,13 @@ describe("the group browser", function()
         assert.is_nil(LFGBrowseFrame.children[3].template)
     end)
 
+    it("puts the strip above it, behind the search controls, on the same opaque backdrop", function()
+        local client = NewClient()
+        local header = client:OpenFinder().headerBackground
+        assert.are.equal("Transparent", header.template)
+        assert.are.same(rgba(client.E.media.backdropfadecolor, 1), header.backdropColor)
+    end)
+
     it("keeps those gradients hidden when the filter tray changes size, and its own backdrop shown", function()
         local client = NewClient()
         local panel = client:OpenFinder()
