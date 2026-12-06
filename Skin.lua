@@ -84,14 +84,16 @@ function Skin.Hide(frame, layer)
 end
 
 ---A panel button (MakePanelButton): its tooltip border, paper and highlight hidden, ElvUI's button
----under its caption. The caption is the button's Text too, as on Blizzard's buttons, so Eltruism's
----skin (hooked on HandleButton) finds and colours it; without that it is white, as ElvUI writes.
+---under its caption. The caption is the button's Text too (unless the addon set one), as on
+---Blizzard's buttons, so Eltruism's skin (hooked on HandleButton) finds and colours it; without
+---that it is white, as ElvUI writes. Text is the only field the plugin sets on the addon's frames
+---without its lfgs prefix: that name is what those skins look for.
 ---It is in ElvUI's font, following ElvUI's font settings, and gets font and colour back when
 ---Browse.lua gives it a font of its own after the factory.
 ---@param button LFGEnhancedPanelButton
 function Skin.Button(button)
     local label = button.label
-    button.Text = label
+    if button.Text == nil then button.Text = label end
     Skin.Hide(button)
     S:HandleButton(button)
     if not button.EltruismAnimation then label:SetTextColor(1, 1, 1) end

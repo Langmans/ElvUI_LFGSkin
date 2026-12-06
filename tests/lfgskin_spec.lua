@@ -117,6 +117,21 @@ describe("the group browser", function()
         end
     end)
 
+    it("leaves a Text the addon gave a button itself", function()
+        local client = NewClient()
+        local own = {}
+        client.lfg.CreateDarkPanelButton = function(parent, _, text)
+            local button = client.Frame("Button", parent)
+            button.label = button:CreateFontString()
+            button.label:SetText(text)
+            button.Text = own
+            return button
+        end
+        client.ns.Skin.Wrap(client.lfg)
+        local button = client.lfg.CreateDarkPanelButton(UIParent, nil, "Own")
+        assert.are.equal(own, button.Text)
+    end)
+
     it("leaves the captions' colour to Eltruism, which finds them as ElvUI's buttons' Text", function()
         local client = NewClient({ eltruism = true })
         local panel = client:OpenFinder()
