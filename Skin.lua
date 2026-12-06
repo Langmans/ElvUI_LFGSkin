@@ -216,5 +216,20 @@ function Skin.Wrap(lfg)
     end)
 end
 
-local lfg = _G.LFGEnhanced
-if lfg then Skin.Wrap(lfg) end
+-- LFG - How It Should Be is wrapped as soon as it is there: now, or when it loads. The game does
+-- not take its name, which has spaces, as the plugin's OptionalDeps, so it may load after it.
+if _G.LFGEnhanced then
+    Skin.Wrap(_G.LFGEnhanced --[[@as LFGEnhancedGlobal]])
+else
+    local loader = CreateFrame("Frame")
+    loader:RegisterEvent("ADDON_LOADED")
+    ---@param self Frame
+    ---@param _ string the event
+    ---@param addon string the addon that loaded
+    local function loaded(self, _, addon)
+        if addon ~= ns.LFG then return end
+        self:UnregisterEvent("ADDON_LOADED")
+        Skin.Wrap(_G.LFGEnhanced --[[@as LFGEnhancedGlobal]])
+    end
+    loader:SetScript("OnEvent", loaded)
+end

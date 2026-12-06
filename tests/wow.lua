@@ -9,6 +9,7 @@
 ---@class TestClientOptions
 ---@field name string? the folder name the plugin is loaded under, default ElvUI_LFGSkin
 ---@field lfg boolean? default true: LFG - How It Should Be is loaded
+---@field lfgAfter boolean? LFG - How It Should Be loads after the plugin, as it does in the game
 ---@field openFirst boolean? the group browser is built before ElvUI starts the plugin's module
 ---@field noOptions boolean? ElvUI_Options not loaded
 ---@field db table? the plugin's settings in the profile, over its defaults
@@ -51,7 +52,7 @@ FILTER_BORDER = {
 function NewClient(opts)
     opts = opts or {}
     local name = opts.name or "ElvUI_LFGSkin"
-    local client = { modules = {}, ns = {}, NAME = name, errors = {} }
+    local client = { modules = {}, ns = {}, NAME = name, errors = {}, listeners = {} }
 
     function wipe(t)
         for k in pairs(t) do
@@ -240,6 +241,13 @@ function NewClient(opts)
         end
         function f:Fire(script)
             if self.scripts[script] then self.scripts[script](self) end
+        end
+        function f:RegisterEvent(event)
+            client.listeners[event] = client.listeners[event] or {}
+            client.listeners[event][self] = true
+        end
+        function f:UnregisterEvent(event)
+            client.listeners[event][self] = nil
         end
         function f:SetBackdrop(backdrop)
             self.backdrop = backdrop
@@ -678,8 +686,27 @@ function NewClient(opts)
         return panel
     end
 
+    ---Runs an event's OnEvent on every frame registered for it.
+    function client:Event(event, ...)
+        local frames = {}
+        for frame in pairs(self.listeners[event] or {}) do
+            frames[#frames + 1] = frame
+        end
+        for _, frame in ipairs(frames) do
+            frame.scripts.OnEvent(frame, event, ...)
+        end
+    end
+
+    -- The plugin's files. As seen in the game, LFG - How It Should Be may load after it: the
+    -- game does not take its name, which has spaces, as the plugin's OptionalDeps.
+    if opts.lfgAfter then _G.LFGEnhanced = nil end
     for _, file in ipairs(TOC_FILES) do
         assert(loadfile(file))(name, client.ns)
+    end
+    if opts.lfgAfter and lfg then
+        _G.LFGEnhanced = lfg
+        client:Event("ADDON_LOADED", "SomeOtherAddon")
+        client:Event("ADDON_LOADED", "LFG - How It Should Be")
     end
 
     -- Login: ElvUI reads the profile and private settings, defaults included.
