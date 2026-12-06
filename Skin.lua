@@ -1,0 +1,220 @@
+-- The skin's frame painters, and the factories of LFG - How It Should Be wrapped so every button,
+-- side panel and listing pane it makes is painted. The addon builds most of its frames at login,
+-- maybe before ElvUI runs its addon callbacks: what it makes before then waits here until Start.
+-- A frame whose look follows ElvUI's value colour or a setting is kept with its painter, to be
+-- painted again by Refresh.
+
+local _, ns = ... ---@type string, ElvUILFGSkinNamespace
+local E = ElvUI[1]
+local S = E:GetModule("Skins") ---@type ElvUISkins
+
+local Skin = { ready = false } --[[@as ElvUILFGSkinSkin]]
+ns.Skin = Skin
+
+-- Frames already painted, so a frame two factories made (Whispers is a burgundy button) or one
+-- found again is painted once.
+local painted = setmetatable({}, { __mode = "k" }) ---@type table<Frame, boolean>
+-- Frames painted again on Refresh, with their painter.
+local kept = setmetatable({}, { __mode = "k" }) ---@type table<Frame, fun(frame: Frame)>
+-- Frames made before Start, with their painters, in order.
+local waiting, waitingPainters = {}, {} ---@type Frame[], (fun(frame: Frame))[]
+-- The frame each pane's rows sit in, once a row is there.
+local containers = setmetatable({}, { __mode = "k" }) ---@type table<Frame, Frame>
+
+-- Blizzard's fold icons on a listing pane's header, and ElvUI's textures for them.
+local foldIcons = { ["common-button-list-minus"] = "MinusButton", ["common-button-list-plus"] = "PlusButton" }
+
+---Paints a frame with a painter: now once ElvUI's skins are up, else at Start. Each frame once.
+---@param painter fun(frame: Frame)
+---@param frame Frame
+function Skin.Add(painter, frame)
+    if painted[frame] then return end
+    if not Skin.ready then
+        waiting[#waiting + 1], waitingPainters[#waitingPainters + 1] = frame, painter
+        return
+    end
+    painted[frame] = true
+    painter(frame)
+end
+
+---Keeps a frame to be painted again by Refresh, and paints it now.
+---@param frame Frame
+---@param repaint fun(frame: Frame)
+function Skin.Keep(frame, repaint)
+    kept[frame] = repaint
+    repaint(frame)
+end
+
+---Makes every texture of a frame see-through, or only those on one draw layer. ElvUI's
+---StripTextures with zero, so a colour the addon sets again later stays unseen.
+---@param frame Frame
+---@param layer string?
+function Skin.Hide(frame, layer)
+    if not layer then
+        frame:StripTextures(nil, true)
+        return
+    end
+    for _, region in ipairs({ frame:GetRegions() }) do
+        if region:IsObjectType("Texture") and region:GetDrawLayer() == layer then region:SetAlpha(0) end
+    end
+end
+
+---A panel button (MakePanelButton): its tooltip border, paper and highlight hidden, ElvUI's button
+---under its caption.
+---@param button Frame
+function Skin.Button(button)
+    Skin.Hide(button)
+    S:HandleButton(button)
+end
+
+---A side panel (CreateBrowseSidePanel): ElvUI's transparent backdrop for its own background and
+---border, with Eltruism's or WindTools' shadow.
+---@param panel Frame
+function Skin.SidePanel(panel)
+    Skin.Hide(panel)
+    panel:SetTemplate("Transparent")
+    Skin.Keep(panel, ns.Shadow.Update)
+end
+
+---A row of a listing pane (MakeListingRow): the pointer's light, the selection and its marker in
+---ElvUI's value colour.
+---@param row LFGEnhancedRow
+local function paintRow(row)
+    local v = E.media.rgbvaluecolor
+    for _, region in ipairs({ row:GetRegions() }) do
+        if region:IsObjectType("Texture") and region:GetDrawLayer() == "HIGHLIGHT" then
+            ---@cast region Texture
+            region:SetColorTexture(v.r, v.g, v.b, 0.15)
+        end
+    end
+    local selection = row.selection
+    if selection:IsObjectType("Texture") then
+        ---@cast selection Texture
+        selection:SetColorTexture(v.r, v.g, v.b, 0.3)
+    else
+        ---@cast selection Frame
+        selection:SetBackdropBorderColor(v.r, v.g, v.b, 1)
+    end
+    if row.marker then row.marker:SetColorTexture(v.r, v.g, v.b, 1) end
+end
+
+---The frame a pane's rows sit in: the parent of the first row (a frame with a selection) found
+---up to three levels under the pane.
+---@param frame Frame
+---@param depth integer
+---@return Frame?
+local function findContainer(frame, depth)
+    for i = 1, select("#", frame:GetChildren()) do
+        local child = select(i, frame:GetChildren()) --[[@as LFGEnhancedRow]]
+        if child.selection then return frame end
+        local found = depth > 1 and findContainer(child, depth - 1)
+        if found then return found end
+    end
+    return nil
+end
+
+---Paints the rows a pane made since the last time. Runs on every SetListings, so it only counts
+---the rows (they are never taken away) and makes no tables.
+---@param pane Frame
+local function paintRows(pane)
+    local container = containers[pane] or findContainer(pane, 3)
+    if not container then return end
+    containers[pane] = container
+    local count = select("#", container:GetChildren())
+    for i = (container.lfgsRows or 0) + 1, count do
+        local row = select(i, container:GetChildren()) --[[@as LFGEnhancedRow]]
+        if row.selection then Skin.Keep(row, paintRow) end
+    end
+    container.lfgsRows = count
+end
+
+---A scroll bar's thumb in ElvUI's value colour.
+---@param scroll Slider
+local function paintThumb(scroll)
+    local v = E.media.rgbvaluecolor
+    scroll:GetThumbTexture():SetColorTexture(v.r, v.g, v.b, 1)
+end
+
+---A listing pane (CreateListingPane): its header and filter bar on ElvUI's transparent backdrop
+---with ElvUI's fold icons, its scroll bar too, and its rows as they come.
+---@param pane LFGEnhancedPane
+function Skin.Pane(pane)
+    local header = pane.header
+    Skin.Hide(header, "BACKGROUND")
+    header:SetTemplate("Transparent")
+    for _, region in ipairs({ header:GetRegions() }) do
+        if region:IsObjectType("Texture") then
+            ---@cast region Texture
+            local icon = foldIcons[region:GetAtlas()]
+            if icon then region:SetTexture(E.Media.Textures[icon]) end
+        end
+    end
+    if pane.filterBar then
+        Skin.Hide(pane.filterBar)
+        pane.filterBar:SetTemplate("Transparent")
+    end
+    local scroll = pane.scroll
+    Skin.Hide(scroll, "BACKGROUND")
+    scroll:SetTemplate("Transparent")
+    Skin.Keep(scroll, paintThumb)
+    hooksecurefunc(pane, "SetListings", paintRows)
+    paintRows(pane)
+end
+
+---Paints every kept frame again: after ElvUI's media or a setting changed.
+function Skin.Refresh()
+    for frame, repaint in pairs(kept) do
+        repaint(frame)
+    end
+end
+
+---ElvUI's skins are up: paints what waited, then the group browser if it is built already.
+function Skin.Start()
+    Skin.ready = true
+    for i, frame in ipairs(waiting) do
+        Skin.Add(waitingPainters[i], frame)
+    end
+    wipe(waiting)
+    wipe(waitingPainters)
+    ns.Browse.Skin()
+end
+
+---Wraps a factory of the addon: whatever it makes is painted with `painter`, its other results
+---passed on unchanged. A factory gives at most four: the frame, its label, its paper, its parts.
+---@param lfg LFGEnhancedGlobal
+---@param key string the factory's name
+---@param painter fun(frame: Frame)
+local function wrap(lfg, key, painter)
+    local make = lfg[key] --[[@as fun(...: LFGEnhancedFactoryArg): Frame, LFGEnhancedFactoryResult, LFGEnhancedFactoryResult, LFGEnhancedFactoryResult]]
+    ---@param ... LFGEnhancedFactoryArg
+    ---@return Frame frame
+    ---@return LFGEnhancedFactoryResult label
+    ---@return LFGEnhancedFactoryResult paper
+    ---@return LFGEnhancedFactoryResult parts
+    local function made(...)
+        local frame, label, paper, parts = make(...)
+        Skin.Add(painter, frame)
+        return frame, label, paper, parts
+    end
+    lfg[key] = made
+end
+
+---Wraps the addon's factories and Appearance, and skins the group browser once Browse.lua's
+---Attach has built it (AttachAutoSearch is the call that follows BuildPanel).
+---@param lfg LFGEnhancedGlobal
+function Skin.Wrap(lfg)
+    local buttons =
+        { "CreateDarkPanelButton", "CreateBurgundyPanelButton", "CreateWhisperPanelButton", "CreateClosePanelButton" }
+    for _, key in ipairs(buttons) do
+        wrap(lfg, key, Skin.Button)
+    end
+    wrap(lfg, "CreateBrowseSidePanel", Skin.SidePanel)
+    wrap(lfg, "CreateListingPane", Skin.Pane)
+    ns.Icons.Wrap(lfg.Appearance, lfg.Filters.Readable)
+    hooksecurefunc(lfg, "AttachAutoSearch", function()
+        if Skin.ready then ns.Browse.Skin() end
+    end)
+end
+
+local lfg = _G.LFGEnhanced
+if lfg then Skin.Wrap(lfg) end

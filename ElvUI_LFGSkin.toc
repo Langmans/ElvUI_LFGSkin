@@ -1,0 +1,21 @@
+## Interface: 16001
+## Title: |cff1784d1ElvUI|r LFG Skin
+## Notes: An ElvUI skin for LFG - How It Should Be: ElvUI's backdrops, borders and buttons on its group browser, with the role and class icons of ElvUI, Eltruism or WindTools. Eltruism's or WindTools' shadows round its panels.
+## Author: Langmans
+## Version: @project-version@
+## RequiredDeps: ElvUI
+## OptionalDeps: LFG - How It Should Be, ElvUI_EltreumUI, ElvUI_WindTools, WoWUnit
+## X-License: MIT
+## IconTexture: Interface\Icons\INV_Misc_GroupNeedMore
+
+Locales\enUS.lua
+Core.lua
+Shadow.lua
+Icons.lua
+Skin.lua
+Browse.lua
+Options.lua
+
+#@debug@
+InGame\Tests.lua
+#@end-debug@

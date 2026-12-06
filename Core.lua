@@ -1,0 +1,55 @@
+-- The plugin's ElvUI module. Its settings live in ElvUI's profile under the folder name
+-- (E.db[NAME]). The skin itself is Skin.lua and Browse.lua, started once ElvUI's Skins sees
+-- LFG - How It Should Be loaded, and painted again when ElvUI's media or a setting change.
+
+local NAME, ns = ... ---@type string, ElvUILFGSkinNamespace
+local E, P = ElvUI[1], ElvUI[4]
+
+ns.NAME = NAME
+-- The folder of the addon this skins.
+ns.LFG = "LFG - How It Should Be"
+-- Where the role and class icons come from. Automatic picks the first of the ElvUI edits that is
+-- loaded (see Icons.lua); the addon is LFG - How It Should Be's own art.
+ns.iconSources = { auto = "auto", addon = "addon", elvui = "elvui", eltruism = "eltruism", windtools = "windtools" }
+
+P[NAME] = {
+    shadow = true,
+    roleIcons = ns.iconSources.auto,
+    classIcons = ns.iconSources.auto,
+    windtoolsClassStyle = "flat",
+}
+
+local M = E:NewModule(NAME, "AceHook-3.0")
+
+---The plugin's settings in the current profile.
+---@return ElvUILFGSkinSettings
+function ns.db()
+    return E.db[NAME] --[[@as ElvUILFGSkinSettings]]
+end
+
+---Paints every skinned frame again with the current settings and ElvUI's media.
+function ns.Update()
+    ns.Skin.Refresh()
+end
+
+---After ElvUI read its media again. With a media type it is SharedMedia announcing a new font or
+---texture, which changes nothing of ElvUI's own.
+---@param _ table E
+---@param mediaType string?
+function M:MediaChanged(_, mediaType)
+    if not mediaType then ns.Update() end
+end
+
+function M:Initialize()
+    LibStub("LibElvUIPlugin-1.0"):RegisterPlugin(NAME, ns.InsertOptions)
+    self:SecureHook(E, "UpdateMedia", "MediaChanged")
+end
+
+-- ElvUI's Skins calls this during its own start for an addon already loaded, before any plugin's
+-- module. Frames LFG - How It Should Be made before then wait in Skin.lua's queue.
+local S = E:GetModule("Skins") ---@type ElvUISkins
+S:AddCallbackForAddon(ns.LFG, NAME, function()
+    ns.Skin.Start()
+end)
+
+E:RegisterModule(M:GetName())
