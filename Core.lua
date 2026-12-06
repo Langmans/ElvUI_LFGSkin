@@ -40,16 +40,13 @@ function M:MediaChanged(_, mediaType)
     if not mediaType then ns.Update() end
 end
 
+---Runs after ElvUI's own modules, its Skins among them. LFG - How It Should Be, an optional
+---dependency, is loaded before the plugin if at all, so the skin starts here: ElvUI's addon
+---callbacks do not run for an addon loaded already. Frames it made before then wait in Skin.lua.
 function M:Initialize()
     LibStub("LibElvUIPlugin-1.0"):RegisterPlugin(NAME, ns.InsertOptions)
     self:SecureHook(E, "UpdateMedia", "MediaChanged")
+    if _G.LFGEnhanced then ns.Skin.Start() end
 end
-
--- ElvUI's Skins calls this during its own start for an addon already loaded, before any plugin's
--- module. Frames LFG - How It Should Be made before then wait in Skin.lua's queue.
-local S = E:GetModule("Skins") ---@type ElvUISkins
-S:AddCallbackForAddon(ns.LFG, NAME, function()
-    ns.Skin.Start()
-end)
 
 E:RegisterModule(M:GetName())

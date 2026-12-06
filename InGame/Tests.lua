@@ -50,7 +50,6 @@ function Tests:ElvUIHasTheSkinHandlersUsed()
     local S = E:GetModule("Skins") --[[@as ElvUISkins]]
     IsTrue(isFunction(S.HandleButton) and isFunction(S.HandleEditBox))
     IsTrue(isFunction(S.HandleDropDownBox) and isFunction(S.HandleCheckBox))
-    IsTrue(isFunction(S.AddCallbackForAddon))
 end
 
 function Tests:ATextureKeepsItsLayerAtlasAndAnchors()
@@ -80,10 +79,11 @@ function Tests:AHookOnATexturesColourSeesTheRedPart()
     AreEqual(0.96, seen)
 end
 
-function Tests:ADropdownButtonIsOne()
+function Tests:ADropdownButtonHasSetupMenu()
     local dropdown = CreateFrame("DropdownButton", nil, UIParent, "WowStyle1DropdownTemplate")
     dropdown:Hide()
-    IsTrue(dropdown:IsObjectType("DropdownButton"))
+    IsTrue(isFunction(dropdown.SetupMenu))
+    IsTrue(not isFunction(CreateFrame("Button", nil, UIParent).SetupMenu))
 end
 
 function Tests:LFGHowItShouldBeHasWhatIsWrapped()

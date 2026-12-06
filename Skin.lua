@@ -1,6 +1,6 @@
 -- The skin's frame painters, and the factories of LFG - How It Should Be wrapped so every button,
 -- side panel and listing pane it makes is painted. The addon builds most of its frames at login,
--- maybe before ElvUI runs its addon callbacks: what it makes before then waits here until Start.
+-- maybe before ElvUI starts the plugin's module: what it makes before then waits here until Start.
 -- A frame whose look follows ElvUI's value colour or a setting is kept with its painter, to be
 -- painted again by Refresh.
 

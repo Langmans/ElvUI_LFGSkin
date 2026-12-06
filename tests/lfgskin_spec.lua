@@ -50,7 +50,7 @@ describe("the group browser", function()
         assert.is_nil(LFGBrowseFrame.template)
     end)
 
-    it("is skinned when it was built before ElvUI's addon callbacks ran, and only once", function()
+    it("is skinned when it was built before ElvUI started the plugin's module, and only once", function()
         local client = NewClient({ openFirst = true })
         local panel = client.panel
         assert.are.equal("Transparent", panel.template)

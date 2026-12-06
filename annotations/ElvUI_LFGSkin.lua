@@ -44,7 +44,6 @@ ElvUI = nil
 
 ---ElvUI's Skins module (Skins.lua): what the plugin uses of it.
 ---@class ElvUISkins
----@field AddCallbackForAddon fun(self: ElvUISkins, addonName: string, name: string, func: fun())
 ---@field HandleButton fun(self: ElvUISkins, button: Frame)
 ---@field HandleEditBox fun(self: ElvUISkins, editBox: Frame)
 ---@field HandleDropDownBox fun(self: ElvUISkins, dropdown: Frame, width: number?)
@@ -70,6 +69,7 @@ ElvUI = nil
 ---@field SetBackdropColor fun(self: Frame, r: number, g: number, b: number, a: number?) BackdropTemplateMixin's, which SetTemplate mixes in
 ---@field SetBackdropBorderColor fun(self: Frame, r: number, g: number, b: number, a: number?)
 ---@field lfgsRows? integer how many rows of this pane's container the plugin painted
+---@field SetupMenu? function Blizzard's DropdownButtonMixin: only a drop-down has it
 
 ---A role glyph keeps the role icon name the addon gave it.
 ---@class Texture

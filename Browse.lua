@@ -153,8 +153,9 @@ function Browse.Skin()
     skinFilters(panel.groups.filterBar --[[@as Frame]])
     skinDropdown(panel.languageDropdown)
     if not panel.elvuiPlaystyleSkinned then skinDropdown(panel.playstyleDropdown) end
+    -- A drop-down there is a Button with Blizzard's DropdownButtonMixin: it has SetupMenu.
     each(panel.players.filterBar --[[@as Frame]], 1, function(child)
-        if child:IsObjectType("DropdownButton") then skinDropdown(child) end
+        if child.SetupMenu then skinDropdown(child) end
     end)
     if panel.autoMatchButton then
         each(panel.autoMatchButton, 1, function(child)

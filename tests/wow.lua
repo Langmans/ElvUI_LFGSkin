@@ -1,6 +1,6 @@
 -- A simulated client for the plugin. ElvUI: E with its media, profile and options, SetTemplate,
 -- CreateBackdrop, StripTextures and CreateShadow as Toolkit.lua has them, the Skins module's
--- handlers and addon callbacks, LibElvUIPlugin, AceLocale and LibAceConfigHelper. Eltruism and
+-- handlers, LibElvUIPlugin, AceLocale and LibAceConfigHelper. Eltruism and
 -- WindTools: their shadow settings and makers, and their class and role icons. LFG - How It Should
 -- Be (LFGEnhanced): its Appearance and Filters, its factories, and a group browser built from them
 -- the way Browse.lua's BuildPanel builds it, each texture on the layer and with the art and colours
@@ -9,7 +9,7 @@
 ---@class TestClientOptions
 ---@field name string? the folder name the plugin is loaded under, default ElvUI_LFGSkin
 ---@field lfg boolean? default true: LFG - How It Should Be is loaded
----@field openFirst boolean? the group browser is built before ElvUI runs its addon callbacks
+---@field openFirst boolean? the group browser is built before ElvUI starts the plugin's module
 ---@field noOptions boolean? ElvUI_Options not loaded
 ---@field db table? the plugin's settings in the profile, over its defaults
 ---@field eltruism boolean? Eltruism (ElvUI_EltreumUI) is loaded, with its shadows on (true) or off
@@ -277,8 +277,12 @@ function NewClient(opts)
         return f
     end
     client.Frame = Frame
+    -- As on Forever: a DropdownButton is a Button with Blizzard's DropdownButtonMixin.
     function CreateFrame(kind, _, parent)
-        return Frame(kind, parent)
+        if kind ~= "DropdownButton" then return Frame(kind, parent) end
+        local f = Frame("Button", parent)
+        function f:SetupMenu() end
+        return f
     end
     UIParent = Frame("Frame")
     CLASS_ICON_TCOORDS = { WARRIOR = { 0, 0.25, 0, 0.25 }, MAGE = { 0.25, 0.5, 0, 0.25 } }
@@ -379,10 +383,7 @@ function NewClient(opts)
     end
     function E:UpdateMedia(_) end
 
-    local S = { callbacks = {} }
-    function S:AddCallbackForAddon(addonName, _, fn)
-        self.callbacks[#self.callbacks + 1] = { addon = addonName, fn = fn }
-    end
+    local S = {}
     -- Skins.lua's handlers: each marks the frame with what handled it and how often. HandleButton
     -- puts the button on the template, as the real one does.
     for _, handler in ipairs({ "HandleButton", "HandleEditBox", "HandleCheckBox", "HandleDropDownBox" }) do
@@ -590,6 +591,14 @@ function NewClient(opts)
         panel.background:SetAtlas("groupfinder-background")
         panel.body = Frame("Frame", panel)
         local roleButtons, classButtons = {}, {}
+        -- A WowStyle1DropdownTemplate drop-down: on Forever a Button (not of the DropdownButton
+        -- object type) with Blizzard's DropdownButtonMixin, so SetupMenu.
+        local function dropdown(parent, width)
+            local d = Frame("Button", parent)
+            d.width = width
+            function d:SetupMenu() end
+            return d
+        end
         local function groupFilters(bar)
             local roles = Frame("Frame", bar)
             for _, role in ipairs({ "tank", "heal", "dps" }) do
@@ -599,8 +608,8 @@ function NewClient(opts)
             end
         end
         local function playerFilter(bar)
-            bar.dropdown = Frame("DropdownButton", bar)
-            bar.dropdown.width = 120
+            bar.dropdown = dropdown(bar, 120)
+            bar.plainButton = Frame("Button", bar)
         end
         panel.groups = lfg.CreateListingPane(panel.body, { createFilters = groupFilters })
         panel.players = lfg.CreateListingPane(panel.body, { createFilters = playerFilter })
@@ -610,10 +619,8 @@ function NewClient(opts)
         panel.whispersButton = lfg.CreateWhisperPanelButton(panel)
         panel.tutorialOptionsButton = lfg.CreateDarkPanelButton(panel, nil, "Settings")
         panel.delistButton = lfg.CreateBurgundyPanelButton(panel, nil, "Delist")
-        panel.languageDropdown = Frame("DropdownButton", panel)
-        panel.languageDropdown.width = 150
-        panel.playstyleDropdown = Frame("DropdownButton", panel)
-        panel.playstyleDropdown.width = 150
+        panel.languageDropdown = dropdown(panel, 150)
+        panel.playstyleDropdown = dropdown(panel, 150)
         panel.elvuiPlaystyleSkinned = opts.playstyleSkinned
         if opts.autoMatch then
             panel.autoMatchButton = Frame("Button", panel)
@@ -728,10 +735,9 @@ function NewClient(opts)
             },
         }
     end
+    -- ElvUI's Skins keeps the addon callbacks it was given but, as seen in the game, runs none for
+    -- an addon loaded before the plugin: only the plugin's module starts.
     if opts.openFirst then client:OpenFinder() end
-    for _, cb in ipairs(S.callbacks) do
-        if cb.addon == "LFG - How It Should Be" and lfg then cb.fn() end
-    end
     for _, module in pairs(client.modules) do
         module:Initialize()
     end

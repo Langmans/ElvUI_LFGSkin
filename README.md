@@ -29,7 +29,7 @@ Skin**: the shadows, where the role and class icons come from, and WindTools' cl
 LFG - How It Should Be builds most of its frames at login through a few factories on its global
 `LFGEnhanced` (`CreateDarkPanelButton`, `CreateBrowseSidePanel`, `CreateListingPane`, ...). The
 plugin wraps them, so each frame they make is painted once; frames made before ElvUI's skins are
-up wait until ElvUI runs the plugin's addon callback. The rest of the browser (its panel, filter
+up wait until ElvUI starts the plugin's module. The rest of the browser (its panel, filter
 tray, filter buttons, drop-downs, tooltip) is found in `LFGBrowseFrame` once the addon has built it
 (after its `AttachAutoSearch`) and painted once.
 
