@@ -3,8 +3,8 @@
 ## Unreleased
 
 - ElvUI's look on LFG - How It Should Be's group browser: the panel, listing panes, scroll bars,
-  panel buttons (captions in ElvUI's font, white), level fields, drop-downs, auto-match check box
-  and listing tooltip.
+  panel buttons (captions in ElvUI's font, white or in the colours of Eltruism's button skin),
+  level fields, drop-downs, auto-match check box and listing tooltip.
 - Class and role filter buttons on ElvUI's backdrop, their state in the value colour (on) or the
   addon's red (hiding).
 - Listing rows: hover, selection and marker in the value colour.

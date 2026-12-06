@@ -83,22 +83,25 @@ function Skin.Hide(frame, layer)
     end
 end
 
----A caption in ElvUI's font (following ElvUI's font settings), white as ElvUI's buttons write.
----@param label FontString
-local function paintCaption(label)
-    label:FontTemplate()
-    label:SetTextColor(1, 1, 1)
-end
-
 ---A panel button (MakePanelButton): its tooltip border, paper and highlight hidden, ElvUI's button
----under its caption, the caption as ElvUI's. Browse.lua gives some captions a font of its own after
----the factory: the caption is painted again then.
+---under its caption. The caption is the button's Text too, as on Blizzard's buttons, so Eltruism's
+---skin (hooked on HandleButton) finds and colours it; without that it is white, as ElvUI writes.
+---It is in ElvUI's font, following ElvUI's font settings, and gets font and colour back when
+---Browse.lua gives it a font of its own after the factory.
 ---@param button LFGEnhancedPanelButton
 function Skin.Button(button)
+    local label = button.label
+    button.Text = label
     Skin.Hide(button)
     S:HandleButton(button)
-    paintCaption(button.label)
-    hooksecurefunc(button.label, "SetFontObject", paintCaption)
+    if not button.EltruismAnimation then label:SetTextColor(1, 1, 1) end
+    local r, g, b = label:GetTextColor()
+    local function paintCaption()
+        label:FontTemplate()
+        label:SetTextColor(r, g, b)
+    end
+    paintCaption()
+    hooksecurefunc(label, "SetFontObject", paintCaption)
 end
 
 ---A side panel (CreateBrowseSidePanel): ElvUI's transparent backdrop for its own background and

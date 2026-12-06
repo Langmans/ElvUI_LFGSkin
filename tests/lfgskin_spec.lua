@@ -117,6 +117,16 @@ describe("the group browser", function()
         end
     end)
 
+    it("leaves the captions' colour to Eltruism, which finds them as ElvUI's buttons' Text", function()
+        local client = NewClient({ eltruism = true })
+        local panel = client:OpenFinder()
+        for _, button in ipairs({ panel.whispersButton, panel.tutorialOptionsButton }) do
+            assert.are.equal(button.label, button.Text)
+            assert.are.same(ELTRUISM_TEXT, button.label.color)
+            assert.are.equal("ElvUI", button.label:GetFontObject())
+        end
+    end)
+
     it("keeps a button's own paper hidden when it is coloured again, and ElvUI's backdrop shown", function()
         local client = NewClient()
         local button = client:OpenFinder().whispersButton

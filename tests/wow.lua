@@ -48,6 +48,9 @@ FILTER_BORDER = {
     neutral = { 0.54, 0.42, 0.29, 1 },
 }
 
+-- The text colour Eltruism's Ace3 skin gives a button's caption (its class colour, a paladin's).
+ELTRUISM_TEXT = { 0.96, 0.55, 0.73, 1 }
+
 -- BackdropTemplate's pieces (Backdrop.lua): eight on the border layer, the centre on the background.
 BACKDROP_PIECES = {
     "TopLeftCorner",
@@ -221,6 +224,9 @@ function NewClient(opts)
             end
             function s:SetTextColor(r, g, b, a)
                 self.color = { r, g, b, a or 1 }
+            end
+            function s:GetTextColor()
+                return unpack(self.color or { 1, 0.82, 0, 1 })
             end
             ---Toolkit.lua's FontTemplate: ElvUI's font at its size and outline from the profile.
             function s:FontTemplate()
@@ -866,6 +872,13 @@ function NewClient(opts)
                 DAMAGER = opts.eltruismHideDPS and "Interface\\Eltruism\\None" or "Interface\\Eltruism\\ELTRUISM\\DPS",
             }
         end
+        -- Its Ace3 skin hooks S:HandleButton: a hover fader, and the caption it finds (Text, text
+        -- or <name>Text) in its text colour.
+        hooksecurefunc(S, "HandleButton", function(_, button)
+            button.EltruismAnimation = true
+            local text = button.Text or button.text
+            if text then text:SetTextColor(unpack(ELTRUISM_TEXT)) end
+        end)
         _G.ElvUI_EltreumUI = {
             ShadowColor = function(_, shadow)
                 shadow.colored = true
