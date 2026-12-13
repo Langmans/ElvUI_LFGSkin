@@ -54,7 +54,11 @@ end
 function M:Initialize()
     LibStub("LibElvUIPlugin-1.0"):RegisterPlugin(NAME, ns.InsertOptions)
     self:SecureHook(E, "UpdateMedia", "MediaChanged")
-    if _G.LFGEnhanced then ns.Skin.Start() end
+    if _G.LFGEnhanced then
+        ns.Skin.Start()
+    else
+        ns.Log("start", "LFG - How It Should Be", "not loaded")
+    end
 end
 
 E:RegisterModule(M:GetName())

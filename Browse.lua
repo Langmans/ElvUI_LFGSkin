@@ -145,8 +145,13 @@ end
 ---the filters show their state again on the new look.
 function Browse.Skin()
     local panel = findPanel()
-    if not panel or panel.lfgsSkinned then return end
+    if not panel then
+        ns.Log("skin", "group browser", "not built yet")
+        return
+    end
+    if panel.lfgsSkinned then return end
     panel.lfgsSkinned = true
+    ns.Log("skin", "group browser")
     opaque(panel)
     each(panel:GetParent() --[[@as Frame]], 1, function(child)
         if child ~= panel and anchoredTo(child, panel) then opaque(child) end

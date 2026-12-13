@@ -250,6 +250,13 @@ WindTools = nil
 ---@field Start fun()
 ---@field Wrap fun(lfg: LFGEnhancedGlobal)
 
+---_DebugLog's global (a window of log tabs); nil when it is not loaded.
+---@class DebugLogApi
+---@field DebugLog fun(tab: string, format: string, ...: string) adds a line to the tab, made on first use
+
+---@type DebugLogApi?
+DLAPI = nil
+
 ---The addon's private namespace, shared by its files.
 ---@class ElvUILFGSkinNamespace
 ---@field NAME string
@@ -262,3 +269,4 @@ WindTools = nil
 ---@field Icons ElvUILFGSkinIcons
 ---@field Skin ElvUILFGSkinSkin
 ---@field Browse {Skin: fun()} Browse.lua
+---@field Log fun(category: string, text: string, problem: string?)

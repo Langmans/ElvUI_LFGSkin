@@ -13,3 +13,4 @@
   Text, or the addon's own. Automatic follows which of those modules is on, in its style.
 - Eltruism's or WindTools' shadow round the side panels when that addon's shadows are on.
 - Options under `/ec` > LFG Skin.
+- With _DebugLog installed, a tab under `/dl` with what the plugin finds and skins.

@@ -210,6 +210,7 @@ end
 ---ElvUI's skins are up: paints what waited, then the group browser if it is built already.
 function Skin.Start()
     Skin.ready = true
+    ns.Log("skin", ("started, %d frames waited"):format(#waiting))
     for i, frame in ipairs(waiting) do
         Skin.Add(waitingPainters[i], frame)
     end
