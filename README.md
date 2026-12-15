@@ -2,6 +2,10 @@
 
 An ElvUI plugin that gives **LFG - How It Should Be** ElvUI's look, for WoW: Forever.
 
+> [!NOTE]
+> **Inspiration:** I find groups with LFG - How It Should Be in an ElvUI interface, and its brown
+> paper stood out. Same idea as my skins for RestedXP, Zygor and Polestar.
+
 The first phase covers the **group browser** (the Groups and Players panes in the Group Finder):
 
 - **ElvUI's look**: the browser's panel, its listing pane headers, filter bars and scroll bars on
