@@ -3,6 +3,17 @@
 ## Notes: An ElvUI skin for LFG - How It Should Be: ElvUI's backdrops, borders and buttons on its group browser, with the role and class icons of ElvUI, Eltruism or WindTools. Eltruism's or WindTools' shadows round its panels.
 ## Author: Langmans
 ## Version: @project-version@
+## Category-enUS: UI Overhaul
+## Category-deDE: UI-Überholung
+## Category-esES: Renovación de la UI
+## Category-esMX: Renovación de la UI
+## Category-itIT: Revisione dell'UI
+## Category-frFR: Révision de l'UI
+## Category-ptBR: Renovação da UI
+## Category-ruRU: Переработка интерфейса
+## Category-koKR: UI 개편
+## Category-zhCN: UI重构
+## Category-zhTW: UI重構
 ## RequiredDeps: ElvUI
 ## OptionalDeps: LFG - How It Should Be, ElvUI_EltreumUI, ElvUI_WindTools, WoWUnit, _DebugLog
 ## X-License: MIT
