@@ -12,5 +12,6 @@
   WindTools' LFG list, class icons from Eltruism's portraits or WindTools' Group Info or Chat
   Text, or the addon's own. Automatic follows which of those modules is on, in its style.
 - Eltruism's or WindTools' shadow round the side panels when that addon's shadows are on.
+- The icons and shadows through LibElvLook-1.0 (embedded), shared with other ElvUI skins.
 - Options under `/ec` > LFG Skin.
 - With _DebugLog installed, a tab under `/dl` with what the plugin finds and skins.

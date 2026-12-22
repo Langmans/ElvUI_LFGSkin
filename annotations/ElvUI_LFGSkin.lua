@@ -224,11 +224,17 @@ WindTools = nil
 ---@field classIcons string one of ns.iconSources: where the class icons come from
 ---@field windtoolsClassStyle string WindTools' class icon style, when the class icons are WindTools'
 
+---LibElvLook-1.0 (Libs/, which the editor leaves out: its own annotations declare ElvUI and the
+---edits' globals more narrowly than these): what the plugin calls of it, as its README has it.
+---@class LibElvLook
+---@field sources {auto: string, unitframes: string, elvui: string, eltruism: string, windtools: string}
+---@field SetRoleIcon fun(self: LibElvLook, texture: Texture, role: string?, source: string?): boolean
+---@field SetClassIcon fun(self: LibElvLook, texture: Texture, class: string?, source: string?, style: string?): boolean
+---@field SetShadow fun(self: LibElvLook, frame: Frame, wanted: boolean?): boolean
+---@field HasShadowAddon fun(self: LibElvLook): boolean
+
 ---Shadow.lua.
 ---@class ElvUILFGSkinShadow
----@field variants {eltruism: string, windtools: string}
----@field AddonLoaded fun(): boolean
----@field Variant fun(): string?
 ---@field Update fun(frame: Frame)
 
 ---Icons.lua.
@@ -261,7 +267,8 @@ DLAPI = nil
 ---@class ElvUILFGSkinNamespace
 ---@field NAME string
 ---@field LFG string the folder of LFG - How It Should Be
----@field iconSources {auto: string, unitframes: string, addon: string, elvui: string, eltruism: string, windtools: string}
+---@field look LibElvLook
+---@field iconSources table<string, string> LibElvLook's sources, and addon
 ---@field db fun(): ElvUILFGSkinSettings
 ---@field Update fun()
 ---@field InsertOptions fun()

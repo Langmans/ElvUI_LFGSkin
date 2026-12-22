@@ -19,6 +19,8 @@
 ## X-License: MIT
 ## IconTexture: Interface\Icons\INV_Misc_GroupNeedMore
 
+Libs\LibElvLook-1.0\lib.xml
+
 Locales\enUS.lua
 Core.lua
 Debug.lua

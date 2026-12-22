@@ -8,17 +8,15 @@ local E, P = ElvUI[1], ElvUI[4]
 ns.NAME = NAME
 -- The folder of the addon this skins.
 ns.LFG = "LFG - How It Should Be"
--- Where the role and class icons come from. Automatic follows which module of Eltruism or WindTools
--- is on (see Icons.lua); unitframes is what the party frames show; addon is LFG - How It Should
--- Be's own art.
-ns.iconSources = {
-    auto = "auto",
-    unitframes = "unitframes",
-    addon = "addon",
-    elvui = "elvui",
-    eltruism = "eltruism",
-    windtools = "windtools",
-}
+-- The icons and shadows the player has in ElvUI, Eltruism and WindTools.
+ns.look = LibStub("LibElvLook-1.0")
+-- Where the role and class icons come from: LibElvLook's sources (auto follows which module of
+-- Eltruism or WindTools is on; unitframes is what the party frames show), and addon, LFG - How It
+-- Should Be's own art.
+ns.iconSources = { addon = "addon" }
+for key, source in pairs(ns.look.sources) do
+    ns.iconSources[key] = source
+end
 
 P[NAME] = {
     shadow = true,

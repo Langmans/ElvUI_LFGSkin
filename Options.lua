@@ -21,7 +21,7 @@ end
 ---The shadow switch does something only with Eltruism or WindTools loaded.
 ---@return boolean
 local function noShadow()
-    return not ns.Shadow.AddonLoaded()
+    return not ns.look:HasShadowAddon()
 end
 
 ---@return boolean

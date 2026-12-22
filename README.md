@@ -46,7 +46,9 @@ tray, filter buttons, drop-downs, tooltip) is found in `LFGBrowseFrame` once the
 - Rows are painted as the panes make them (after each `SetListings`), counting rather than
   collecting, so no tables are built while the lists update.
 - Icons go through the addon's `Appearance:SetRoleGlyph` and `SetClassIcon`, wrapped: when the
-  picked source has the icon it is used, otherwise the addon's own.
+  picked source has the icon it is used, otherwise the addon's own. Which icon a source has, and
+  the shadows, come from the embedded [LibElvLook-1.0](https://github.com/Langmans/LibElvLook-1.0),
+  so other ElvUI skins show the same art; the plugin adds only the addon's own art as a source.
 - Frames whose look depends on ElvUI's colours or a setting are kept and painted again after
   `E:UpdateMedia` and after an option changes. Anything not found is left alone.
 
@@ -56,6 +58,8 @@ With _DebugLog installed, `Debug.lua` logs what the plugin finds and skins in a 
 ## Development
 
 `lua tests/check.lua` runs StyLua, WoW Lua LS, the busted specs and the coverage check (100%).
+Before the specs it fetches the `.pkgmeta` externals into `Libs/` (gitignored) at the tag the
+packager uses; `lua tests/check.lua libs` does only that, for a game folder that needs them too.
 `tests/setup-lua.ps1` sets up Lua 5.1 and the test rocks in `.lua\`. `InGame/Tests.lua` holds
 WoWUnit tests that check, in the game, what the specs' test client assumes about ElvUI, LFG - How
 It Should Be, Eltruism and WindTools; it is only in development builds.

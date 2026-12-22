@@ -5,6 +5,7 @@
 --                                 `test --filter=options` (a partial run skips the coverage check)
 --   lua tests/check.lua lint      StyLua format check, then WoW Lua LS
 --   lua tests/check.lua format    formats all Lua with StyLua
+--   lua tests/check.lua libs      fetches Libs/ from the .pkgmeta externals
 --
 -- busted, luacov and stylua are looked up next to the Lua interpreter running this script
 -- (.lua/bin after tests/setup-lua.ps1), else on PATH (CI). Exits non-zero on any failure.
@@ -38,6 +39,10 @@ local function tool(name)
         if path and sh.exists(path) then return path end
     end
     return name
+end
+
+local function libs()
+    if require("tests.libs").fetch() then print("Libs/ fetched from the .pkgmeta externals") end
 end
 
 ---Totals from coverage/lcov.info, printed per file. On GitHub Actions the same table also goes
@@ -116,6 +121,7 @@ local function fixJunit()
 end
 
 local function test(extra)
+    libs()
     sh.mkdir("coverage")
     os.remove("coverage/luacov.stats.out")
     local full = #extra == 0
@@ -193,6 +199,8 @@ elseif command == "lint" then
     lint()
 elseif command == "format" then
     report(sh.run({ tool("stylua"), "." }, true), "StyLua format")
+elseif command == "libs" then
+    libs()
 else
     print("unknown command: " .. command)
     failed = true
